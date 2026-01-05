@@ -1,0 +1,148 @@
+{
+  "name": "weather notifier",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 10
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -624,
+        0
+      ],
+      "id": "4d21988d-ddc6-4acf-abe4-8e5a79f960d4",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "url": "https://api.openweathermap.org/data/2.5/weather",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "q",
+              "value": "Coimbatore"
+            },
+            {
+              "name": "units",
+              "value": "metric"
+            },
+            {
+              "name": "appid",
+              "value": "f53496707ce4d44da320c95d4d9e5ac6"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -240,
+        0
+      ],
+      "id": "d7d0a3e1-9f6b-4d06-917a-8f62e455940b",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "fd2c5643-367f-4cdf-aaea-e188b485d567",
+              "name": "message",
+              "value": "=Good Morning ☀️  Today's Weather in Coimbatore 🌦️  🌡️ Temperature: {{$json.main.temp}} °C 💧 Humidity: {{$json.main.humidity}} % ☁️ Condition: {{$json.weather[0].description}}  Have a nice day 😊",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        64,
+        0
+      ],
+      "id": "d7e34f92-ef5a-4543-bb5b-c00cf2bd4532",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "from": "+14155238886",
+        "to": "+919597484871",
+        "toWhatsapp": true,
+        "message": "={{$json.message}}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.twilio",
+      "typeVersion": 1,
+      "position": [
+        384,
+        0
+      ],
+      "id": "429c9e34-6312-48f9-b4cd-867e0a10cd69",
+      "name": "Send an SMS/MMS/WhatsApp message",
+      "credentials": {
+        "twilioApi": {
+          "id": "WxacHHYgoFMz8EmY",
+          "name": "Twilio account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Send an SMS/MMS/WhatsApp message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "a47c0ff6-37c4-4139-9ccf-679ed18762e4",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "2bbbbf454e78f151559028c311ec5957c921fd8372d4f6793432d8a8c9b1db0f"
+  },
+  "id": "fu4SfSQF7MEj5scS",
+  "tags": []
+}
